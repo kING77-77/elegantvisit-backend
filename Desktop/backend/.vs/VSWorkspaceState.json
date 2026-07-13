@@ -1,0 +1,12 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\src",
+    "\\src\\RSVP.Infrastructure\\Data",
+    "\\src\\RSVP.Infrastructure\\Repositories",
+    "\\src\\RSVP.Infrastructure\\Services",
+    "\\src\\RSVP.WebApi"
+  ],
+  "SelectedNode": "\\DockerFile",
+  "PreviewInSolutionExplorer": false
+}

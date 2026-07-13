@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/RSVP.Application/RSVP.Application.csproj" />
+    <Project Path="src/RSVP.Domain/RSVP.Domain.csproj" />
+    <Project Path="src/RSVP.Infrastructure/RSVP.Infrastructure.csproj" />
+    <Project Path="src/RSVP.WebApi/RSVP.WebApi.csproj" />
+  </Folder>
+</Solution>
