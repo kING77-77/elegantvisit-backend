@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "dgSpecHash": "c7HWg4h5kM0=",
+  "success": true,
+  "projectFilePath": "C:\\Users\\Marat\\Desktop\\rsvp-backend\\rsvp-backend.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\Marat\\.nuget\\packages\\microsoft.aspnetcore.openapi\\10.0.8\\microsoft.aspnetcore.openapi.10.0.8.nupkg.sha512",
+    "C:\\Users\\Marat\\.nuget\\packages\\microsoft.openapi\\2.0.0\\microsoft.openapi.2.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
