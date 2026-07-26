@@ -6,8 +6,9 @@ namespace RSVP.Application.Interfaces
 {
     public interface ITelegramService
     {
-        Task SendDirectNotificationAsync(long chatId, Order order, string templateTitle);
-        Task SendTelegramMessageAsync(long chatId, string text);
+        Task SendAdminOrderNotificationAsync(Order order, string templateTitle);
+        Task SendClientRsvpNotificationAsync(long chatId, Order order, string templateTitle);
+        Task SendTelegramMessageAsync(long chatId, string text, string? botToken = null);
         Task<TelegramConnectLinkDto?> GenerateConnectLinkAsync(string username);
         Task ProcessWebhookUpdateAsync(TelegramWebhookUpdate update);
         Task<TelegramStatusDto?> GetStatusAsync(string username);

@@ -33,20 +33,129 @@ namespace RSVP.Infrastructure.Services
             _logger = logger;
         }
 
-        private string GetBotToken()
+        private string GetAdminBotToken()
         {
-            return Environment.GetEnvironmentVariable("Telegram__BotToken")
-                ?? _config["Telegram:BotToken"]
-                ?? _config["TelegramSettings:BotToken"]
+            return Environment.GetEnvironmentVariable("AdminTelegram__BotToken")
+                ?? _config["AdminTelegram:BotToken"]
+                ?? _config["AdminTelegramSettings:BotToken"]
+                ?? GetClientBotToken();
+        }
+
+        private string GetAdminChatId()
+        {
+            return Environment.GetEnvironmentVariable("AdminTelegram__ChatId")
+                ?? _config["AdminTelegram:ChatId"]
+                ?? _config["AdminTelegramSettings:ChatId"]
+                ?? _config["TelegramSettings:ChatId"]
                 ?? string.Empty;
         }
 
-        private string GetBotUsername()
+        private string GetClientBotToken()
         {
-            return Environment.GetEnvironmentVariable("Telegram__BotUsername")
-                ?? _config["Telegram:BotUsername"]
-                ?? _config["TelegramSettings:BotUsername"]
+            return Environment.GetEnvironmentVariable("TelegramSettings__BotToken")
+                ?? Environment.GetEnvironmentVariable("Telegram__BotToken")
+                ?? _config["TelegramSettings:BotToken"]
+                ?? _config["Telegram:BotToken"]
                 ?? string.Empty;
+        }
+
+        private string GetClientBotUsername()
+        {
+            return Environment.GetEnvironmentVariable("TelegramSettings__BotUsername")
+                ?? Environment.GetEnvironmentVariable("Telegram__BotUsername")
+                ?? _config["TelegramSettings:BotUsername"]
+                ?? _config["Telegram:BotUsername"]
+                ?? string.Empty;
+        }
+
+        public async Task SendAdminOrderNotificationAsync(Order order, string templateTitle)
+        {
+            var token = GetAdminBotToken();
+            var chatId = GetAdminChatId();
+
+            if (string.IsNullOrWhiteSpace(token) || string.IsNullOrWhiteSpace(chatId) ||
+                token == "YOUR_TELEGRAM_BOT_TOKEN_HERE" || chatId == "YOUR_TELEGRAM_CHAT_ID_HERE")
+            {
+                _logger.LogWarning("Admin Telegram bot token or ChatId is not configured. Admin notification skipped.");
+                return;
+            }
+
+            var messageBuilder = new StringBuilder();
+            messageBuilder.AppendLine("🔔 *Новый заказ*");
+            messageBuilder.AppendLine();
+            messageBuilder.AppendLine($"👤 *Имя:* {order.CustomerName}");
+            messageBuilder.AppendLine($"📞 *Телефон:* {order.Phone}");
+            messageBuilder.AppendLine($"📧 *Email:* {order.Email}");
+            messageBuilder.AppendLine($"🎉 *Мероприятие:* {order.EventType}");
+            messageBuilder.AppendLine($"📅 *Дата:* {order.EventDate:dd.MM.yyyy}");
+            messageBuilder.AppendLine($"📝 *Комментарий:* {(string.IsNullOrWhiteSpace(order.Comment) ? "-" : order.Comment)}");
+            messageBuilder.AppendLine($"🎨 *Шаблон:* {templateTitle}");
+
+            await SendTelegramMessageInternalAsync(token, chatId, messageBuilder.ToString());
+        }
+
+        public async Task SendClientRsvpNotificationAsync(long chatId, Order order, string templateTitle)
+        {
+            var token = GetClientBotToken();
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                _logger.LogWarning("Client Telegram bot token is not configured. Client RSVP notification skipped.");
+                return;
+            }
+
+            var attendanceStr = order.IsAttending ? "Да" : "Нет";
+            var guestCount = order.GuestCount > 0 ? order.GuestCount : 1;
+            var comment = string.IsNullOrWhiteSpace(order.Comment) ? "-" : order.Comment;
+
+            var messageBuilder = new StringBuilder();
+            messageBuilder.AppendLine("🔔 *Новый RSVP-ответ*");
+            messageBuilder.AppendLine();
+            messageBuilder.AppendLine($"🎨 *Приглашение:* {templateTitle}");
+            messageBuilder.AppendLine($"👤 *Имя:* {order.CustomerName}");
+            messageBuilder.AppendLine($"✅ *Присутствие:* {attendanceStr}");
+            messageBuilder.AppendLine($"👥 *Количество гостей:* {guestCount}");
+            messageBuilder.AppendLine($"📞 *Телефон:* {order.Phone}");
+            messageBuilder.AppendLine($"📝 *Сообщение:* {comment}");
+
+            await SendTelegramMessageInternalAsync(token, chatId.ToString(), messageBuilder.ToString());
+        }
+
+        public async Task SendTelegramMessageAsync(long chatId, string text, string? botToken = null)
+        {
+            var token = !string.IsNullOrWhiteSpace(botToken) ? botToken : GetClientBotToken();
+            if (string.IsNullOrWhiteSpace(token)) return;
+
+            await SendTelegramMessageInternalAsync(token, chatId.ToString(), text);
+        }
+
+        private async Task SendTelegramMessageInternalAsync(string botToken, string chatId, string text)
+        {
+            var payload = new
+            {
+                chat_id = chatId,
+                text = text,
+                parse_mode = "Markdown"
+            };
+
+            var json = JsonSerializer.Serialize(payload);
+            var content = new StringContent(json, Encoding.UTF8, "application/json");
+            var url = $"https://api.telegram.org/bot{botToken}/sendMessage";
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+                var response = await client.PostAsync(url, content);
+
+                if (!response.IsSuccessStatusCode)
+                {
+                    var responseBody = await response.Content.ReadAsStringAsync();
+                    _logger.LogError($"Failed to send Telegram message to chatId {chatId}. Status: {response.StatusCode}, Body: {responseBody}");
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, $"Exception sending Telegram message to chatId {chatId}.");
+            }
         }
 
         public async Task<TelegramConnectLinkDto?> GenerateConnectLinkAsync(string username)
@@ -63,7 +172,7 @@ namespace RSVP.Infrastructure.Services
 
             await _context.SaveChangesAsync();
 
-            var botUsername = GetBotUsername();
+            var botUsername = GetClientBotUsername();
             var url = $"https://t.me/{botUsername}?start=connect_{token}";
 
             return new TelegramConnectLinkDto
@@ -134,88 +243,6 @@ namespace RSVP.Infrastructure.Services
 
                 await _context.SaveChangesAsync();
                 _logger.LogInformation($"Telegram disconnected for admin {username}.");
-            }
-        }
-
-        public async Task SendDirectNotificationAsync(long chatId, Order order, string templateTitle)
-        {
-            var botToken = GetBotToken();
-            if (string.IsNullOrWhiteSpace(botToken))
-            {
-                _logger.LogWarning("Telegram bot token is not configured. Notification skipped.");
-                return;
-            }
-
-            var attendanceStr = order.IsAttending ? "Да" : "Нет";
-            var guestCount = order.GuestCount > 0 ? order.GuestCount : 1;
-            var comment = string.IsNullOrWhiteSpace(order.Comment) ? "-" : order.Comment;
-
-            var messageBuilder = new StringBuilder();
-            messageBuilder.AppendLine("🔔 *Новый RSVP-ответ*");
-            messageBuilder.AppendLine();
-            messageBuilder.AppendLine($"🎨 *Приглашение:* {templateTitle}");
-            messageBuilder.AppendLine($"👤 *Имя:* {order.CustomerName}");
-            messageBuilder.AppendLine($"✅ *Присутствие:* {attendanceStr}");
-            messageBuilder.AppendLine($"👥 *Количество гостей:* {guestCount}");
-            messageBuilder.AppendLine($"📞 *Телефон:* {order.Phone}");
-            messageBuilder.AppendLine($"📝 *Сообщение:* {comment}");
-
-            var payload = new
-            {
-                chat_id = chatId,
-                text = messageBuilder.ToString(),
-                parse_mode = "Markdown"
-            };
-
-            var json = JsonSerializer.Serialize(payload);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-            var url = $"https://api.telegram.org/bot{botToken}/sendMessage";
-
-            try
-            {
-                var client = _httpClientFactory.CreateClient();
-                var response = await client.PostAsync(url, content);
-
-                if (!response.IsSuccessStatusCode)
-                {
-                    var responseBody = await response.Content.ReadAsStringAsync();
-                    _logger.LogError($"Failed to send Telegram notification to chatId {chatId}. Status: {response.StatusCode}, Body: {responseBody}");
-                }
-                else
-                {
-                    _logger.LogInformation($"Telegram notification sent to chatId {chatId}.");
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Exception sending Telegram notification to chatId {chatId}.");
-            }
-        }
-
-        public async Task SendTelegramMessageAsync(long chatId, string text)
-        {
-            var botToken = GetBotToken();
-            if (string.IsNullOrWhiteSpace(botToken)) return;
-
-            var payload = new
-            {
-                chat_id = chatId,
-                text = text
-            };
-
-            var json = JsonSerializer.Serialize(payload);
-            var content = new StringContent(json, Encoding.UTF8, "application/json");
-            var url = $"https://api.telegram.org/bot{botToken}/sendMessage";
-
-            try
-            {
-                var client = _httpClientFactory.CreateClient();
-                await client.PostAsync(url, content);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, $"Failed to send Telegram message to chatId {chatId}.");
             }
         }
     }

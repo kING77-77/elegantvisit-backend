@@ -57,30 +57,41 @@ namespace RSVP.Application.Services
             if (template != null)
             {
                 templateTitle = template.Title;
+            }
 
-                if (template.AdminId.HasValue)
+            // Flow 1: Business Admin Order Notification (sent to AdminTelegram__ChatId)
+            try
+            {
+                await _telegramService.SendAdminOrderNotificationAsync(result, templateTitle);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[Error] Failed to send Admin Order notification: {ex.Message}");
+            }
+
+            // Flow 2: Client RSVP Notification (sent to invitation owner's Admin.TelegramChatId)
+            if (template != null && template.AdminId.HasValue)
+            {
+                var owner = await _adminRepository.GetByIdAsync(template.AdminId.Value);
+                if (owner?.TelegramChatId.HasValue == true)
                 {
-                    var owner = await _adminRepository.GetByIdAsync(template.AdminId.Value);
-                    if (owner?.TelegramChatId.HasValue == true)
+                    try
                     {
-                        try
-                        {
-                            await _telegramService.SendDirectNotificationAsync(owner.TelegramChatId.Value, result, templateTitle);
-                        }
-                        catch
-                        {
-                            // Ignore exception to ensure RSVP submission always succeeds
-                        }
+                        await _telegramService.SendClientRsvpNotificationAsync(owner.TelegramChatId.Value, result, templateTitle);
                     }
-                    else
+                    catch (Exception ex)
                     {
-                        Console.WriteLine($"[Warning] Template {dto.TemplateId} owner (AdminId: {template.AdminId.Value}) has no connected Telegram account. Notification skipped.");
+                        Console.WriteLine($"[Error] Failed to send Client RSVP notification to {owner.Username}: {ex.Message}");
                     }
                 }
                 else
                 {
-                    Console.WriteLine($"[Warning] Template {dto.TemplateId} has no assigned AdminId owner. Notification skipped.");
+                    Console.WriteLine($"[Warning] Template {dto.TemplateId} owner (AdminId: {template.AdminId.Value}) has no connected Telegram account. Client RSVP notification skipped.");
                 }
+            }
+            else
+            {
+                Console.WriteLine($"[Warning] Template {dto.TemplateId} has no assigned AdminId owner. Client RSVP notification skipped.");
             }
 
             return _mapper.Map<OrderDto>(result);
