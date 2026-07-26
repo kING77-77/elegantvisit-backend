@@ -18,10 +18,12 @@ namespace RSVP.Domain.Entities
         public decimal Price { get; set; }
         public string ImageUrl { get; set; } = string.Empty;
         public int CategoryId { get; set; }
+        public int? AdminId { get; set; }
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public TemplatePrices Prices { get; set; } = new TemplatePrices();
 
-        // Navigation property
+        // Navigation properties
         public Category? Category { get; set; }
+        public Admin? Admin { get; set; }
     }
 }

@@ -20,6 +20,11 @@ namespace RSVP.Infrastructure.Repositories
             return await _context.Admins.FirstOrDefaultAsync(a => a.Username == username);
         }
 
+        public async Task<Admin?> GetByIdAsync(int id)
+        {
+            return await _context.Admins.FindAsync(id);
+        }
+
         public async Task<Admin> AddAsync(Admin admin)
         {
             await _context.Admins.AddAsync(admin);

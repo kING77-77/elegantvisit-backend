@@ -44,7 +44,11 @@ namespace RSVP.WebApi.Controllers
                 return BadRequest(ModelState);
             }
 
-            var result = await _templateService.CreateAsync(dto);
+            var username = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value 
+                ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value 
+                ?? User.Identity?.Name;
+
+            var result = await _templateService.CreateAsync(dto, username);
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 

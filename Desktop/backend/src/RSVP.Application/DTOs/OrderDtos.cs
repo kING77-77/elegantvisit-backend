@@ -12,6 +12,8 @@ namespace RSVP.Application.DTOs
         public string EventType { get; set; } = string.Empty;
         public DateTime EventDate { get; set; }
         public string Comment { get; set; } = string.Empty;
+        public bool IsAttending { get; set; } = true;
+        public int GuestCount { get; set; } = 1;
         public int TemplateId { get; set; }
         public string TemplateTitle { get; set; } = string.Empty;
         public string Status { get; set; } = "Pending";
@@ -41,6 +43,9 @@ namespace RSVP.Application.DTOs
         public DateTime EventDate { get; set; }
 
         public string Comment { get; set; } = string.Empty;
+
+        public bool IsAttending { get; set; } = true;
+        public int GuestCount { get; set; } = 1;
 
         [Required(ErrorMessage = "Необходимо выбрать шаблон")]
         public int TemplateId { get; set; }

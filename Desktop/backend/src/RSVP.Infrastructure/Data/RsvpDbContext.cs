@@ -38,6 +38,11 @@ namespace RSVP.Infrastructure.Data
                     .WithMany(p => p.Templates)
                     .HasForeignKey(d => d.CategoryId)
                     .OnDelete(DeleteBehavior.Restrict);
+
+                entity.HasOne(d => d.Admin)
+                    .WithMany()
+                    .HasForeignKey(d => d.AdminId)
+                    .OnDelete(DeleteBehavior.SetNull);
             });
 
             // Configure Order entity
@@ -63,6 +68,10 @@ namespace RSVP.Infrastructure.Data
                 entity.Property(e => e.Username).IsRequired().HasMaxLength(100);
                 entity.HasIndex(e => e.Username).IsUnique();
                 entity.Property(e => e.PasswordHash).IsRequired().HasMaxLength(500);
+
+                entity.Property(e => e.TelegramUsername).HasMaxLength(100);
+                entity.Property(e => e.TelegramConnectToken).HasMaxLength(100);
+                entity.HasIndex(e => e.TelegramConnectToken);
             });
         }
     }

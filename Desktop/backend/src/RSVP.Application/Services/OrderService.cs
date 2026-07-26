@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -11,17 +12,20 @@ namespace RSVP.Application.Services
     {
         private readonly IOrderRepository _orderRepository;
         private readonly ITemplateRepository _templateRepository;
+        private readonly IAdminRepository _adminRepository;
         private readonly ITelegramService _telegramService;
         private readonly IMapper _mapper;
 
         public OrderService(
             IOrderRepository orderRepository,
             ITemplateRepository templateRepository,
+            IAdminRepository adminRepository,
             ITelegramService telegramService,
             IMapper mapper)
         {
             _orderRepository = orderRepository;
             _templateRepository = templateRepository;
+            _adminRepository = adminRepository;
             _telegramService = telegramService;
             _mapper = mapper;
         }
@@ -46,22 +50,37 @@ namespace RSVP.Application.Services
             // Save to database
             var result = await _orderRepository.AddAsync(order);
 
-            // Fetch template title for notification
+            // Fetch template title and owner for notification routing
             string templateTitle = "Неизвестный шаблон";
             var template = await _templateRepository.GetByIdAsync(dto.TemplateId);
+            
             if (template != null)
             {
                 templateTitle = template.Title;
-            }
 
-            // Fire and forget (or await) Telegram Bot notification
-            try
-            {
-                await _telegramService.SendOrderNotificationAsync(result, templateTitle);
-            }
-            catch
-            {
-                // Log and ignore to prevent order failure if Telegram is configured incorrectly
+                if (template.AdminId.HasValue)
+                {
+                    var owner = await _adminRepository.GetByIdAsync(template.AdminId.Value);
+                    if (owner?.TelegramChatId.HasValue == true)
+                    {
+                        try
+                        {
+                            await _telegramService.SendDirectNotificationAsync(owner.TelegramChatId.Value, result, templateTitle);
+                        }
+                        catch
+                        {
+                            // Ignore exception to ensure RSVP submission always succeeds
+                        }
+                    }
+                    else
+                    {
+                        Console.WriteLine($"[Warning] Template {dto.TemplateId} owner (AdminId: {template.AdminId.Value}) has no connected Telegram account. Notification skipped.");
+                    }
+                }
+                else
+                {
+                    Console.WriteLine($"[Warning] Template {dto.TemplateId} has no assigned AdminId owner. Notification skipped.");
+                }
             }
 
             return _mapper.Map<OrderDto>(result);

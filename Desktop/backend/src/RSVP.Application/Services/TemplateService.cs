@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using AutoMapper;
@@ -10,11 +11,16 @@ namespace RSVP.Application.Services
     public class TemplateService
     {
         private readonly ITemplateRepository _templateRepository;
+        private readonly IAdminRepository _adminRepository;
         private readonly IMapper _mapper;
 
-        public TemplateService(ITemplateRepository templateRepository, IMapper mapper)
+        public TemplateService(
+            ITemplateRepository templateRepository,
+            IAdminRepository adminRepository,
+            IMapper mapper)
         {
             _templateRepository = templateRepository;
+            _adminRepository = adminRepository;
             _mapper = mapper;
         }
 
@@ -30,7 +36,7 @@ namespace RSVP.Application.Services
             return _mapper.Map<TemplateDto>(template);
         }
 
-        public async Task<TemplateDto> CreateAsync(CreateTemplateDto dto)
+        public async Task<TemplateDto> CreateAsync(CreateTemplateDto dto, string? creatorUsername = null)
         {
             if (dto.Prices.En < 0 ||
                 dto.Prices.Ru < 0 ||
@@ -46,6 +52,15 @@ namespace RSVP.Application.Services
             template.Prices.Ru = dto.Prices.Ru;
             template.Prices.Hy = dto.Prices.Hy;
             template.Prices.Ka = dto.Prices.Ka;
+
+            if (!string.IsNullOrWhiteSpace(creatorUsername))
+            {
+                var admin = await _adminRepository.GetByUsernameAsync(creatorUsername);
+                if (admin != null)
+                {
+                    template.AdminId = admin.Id;
+                }
+            }
 
             var result = await _templateRepository.AddAsync(template);
             return _mapper.Map<TemplateDto>(result);

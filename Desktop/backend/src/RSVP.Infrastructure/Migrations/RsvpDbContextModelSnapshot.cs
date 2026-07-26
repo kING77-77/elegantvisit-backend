@@ -38,12 +38,31 @@ namespace RSVP.Infrastructure.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<long?>("TelegramChatId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TelegramConnectToken")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("TelegramConnectTokenExpiresAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("TelegramConnectedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TelegramUsername")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
                     b.Property<string>("Username")
                         .IsRequired()
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TelegramConnectToken");
 
                     b.HasIndex("Username")
                         .IsUnique();
@@ -102,6 +121,12 @@ namespace RSVP.Infrastructure.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)");
 
+                    b.Property<int>("GuestCount")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsAttending")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Phone")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -130,6 +155,9 @@ namespace RSVP.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("AdminId")
+                        .HasColumnType("int");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
@@ -156,6 +184,8 @@ namespace RSVP.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AdminId");
+
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Templates");
@@ -174,6 +204,11 @@ namespace RSVP.Infrastructure.Migrations
 
             modelBuilder.Entity("RSVP.Domain.Entities.Template", b =>
                 {
+                    b.HasOne("RSVP.Domain.Entities.Admin", "Admin")
+                        .WithMany()
+                        .HasForeignKey("AdminId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
                     b.HasOne("RSVP.Domain.Entities.Category", "Category")
                         .WithMany("Templates")
                         .HasForeignKey("CategoryId")
@@ -204,6 +239,8 @@ namespace RSVP.Infrastructure.Migrations
                             b1.WithOwner()
                                 .HasForeignKey("TemplateId");
                         });
+
+                    b.Navigation("Admin");
 
                     b.Navigation("Category");
 
