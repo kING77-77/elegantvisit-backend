@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -13,20 +13,17 @@ namespace RSVP.Infrastructure.Migrations
             migrationBuilder.AddColumn<int>(
                 name: "AdminId",
                 table: "Templates",
-                type: "int",
                 nullable: true);
 
             migrationBuilder.AddColumn<int>(
                 name: "GuestCount",
                 table: "Orders",
-                type: "int",
                 nullable: false,
                 defaultValue: 0);
 
             migrationBuilder.AddColumn<bool>(
                 name: "IsAttending",
                 table: "Orders",
-                type: "bit",
                 nullable: false,
                 defaultValue: false);
 

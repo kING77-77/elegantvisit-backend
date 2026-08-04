@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
@@ -14,32 +14,27 @@ namespace RSVP.Infrastructure.Migrations
             migrationBuilder.AddColumn<long>(
                 name: "TelegramChatId",
                 table: "Admins",
-                type: "bigint",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "TelegramConnectToken",
                 table: "Admins",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "TelegramConnectTokenExpiresAt",
                 table: "Admins",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<DateTime>(
                 name: "TelegramConnectedAt",
                 table: "Admins",
-                type: "datetime2",
                 nullable: true);
 
             migrationBuilder.AddColumn<string>(
                 name: "TelegramUsername",
                 table: "Admins",
-                type: "nvarchar(100)",
                 maxLength: 100,
                 nullable: true);
 

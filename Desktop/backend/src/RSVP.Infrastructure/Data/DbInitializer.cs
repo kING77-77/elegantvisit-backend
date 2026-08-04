@@ -51,55 +51,64 @@ namespace RSVP.Infrastructure.Data
                     {
                         Title = "Золотая роскошь",
                         Description = "Элегантное свадебное приглашение с золотым тиснением и классической каллиграфией. Идеально для премиум свадеб.",
-                        Price = 450,
+                        Price = 4299,
                         ImageUrl = "/images/wedding_luxury.jpg",
                         CategoryId = weddings?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 99, Ru = 7900, Hy = 38000, Ka = 270 }
+                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
                     },
                     new Template
                     {
                         Title = "Бохо шик",
                         Description = "Пригласительное в стиле Бохо с акварельными пампасными травами и нежными цветами. Легкий, воздушный дизайн.",
-                        Price = 350,
+                        Price = 3399,
                         ImageUrl = "/images/wedding_boho.jpg",
                         CategoryId = weddings?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 77, Ru = 6100, Hy = 30000, Ka = 210 }
+                        Prices = new TemplatePrices { En = 41.99, Ru = 3399, Hy = 15999, Ka = 109 }
                     },
                     new Template
                     {
                         Title = "Минимализм",
                         Description = "Современное минималистичное приглашение на свадьбу. Чистая типографика и стильные отступы.",
-                        Price = 290,
+                        Price = 4299,
                         ImageUrl = "/images/wedding_minimal.jpg",
                         CategoryId = weddings?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 64, Ru = 5100, Hy = 24000, Ka = 170 }
+                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
                     },
                     new Template
                     {
                         Title = "Строгий корпоративный",
                         Description = "Приглашение на корпоративное мероприятие в строгом бизнес-стиле с геометрическими линиями.",
-                        Price = 300,
+                        Price = 4299,
                         ImageUrl = "/images/corporate_classic.jpg",
                         CategoryId = corporates?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 66, Ru = 5300, Hy = 25000, Ka = 180 }
+                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
                     },
                     new Template
                     {
                         Title = "Неоновая вечеринка",
                         Description = "Яркое приглашение на день рождения или корпоратив в стиле неонового свечения и современных градиентов.",
-                        Price = 320,
+                        Price = 4299,
                         ImageUrl = "/images/birthday_neon.jpg",
                         CategoryId = birthdays?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 70, Ru = 5600, Hy = 27000, Ka = 190 }
+                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
                     },
                     new Template
                     {
-                        Title = "Сказочный лес",
+                        Title = "Magical Party",
                         Description = "Милое детское приглашение на день рождения с лесными зверятами и акварельными иллюстрациями деревьев.",
-                        Price = 250,
+                        Price = 1555,
                         ImageUrl = "/images/kids_forest.jpg",
                         CategoryId = children?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 55, Ru = 4400, Hy = 21000, Ka = 150 }
+                        Prices = new TemplatePrices { En = 19.99, Ru = 1555, Hy = 6999, Ka = 50 }
+                    },
+                    new Template
+                    {
+                        Title = "The Letter",
+                        Description = "Элегантное вертикальное цифровое свадебное приглашение в стиле высокой моды и премиальной типографики.",
+                        Price = 4299,
+                        ImageUrl = "/images/the_letter_hero.png",
+                        CategoryId = weddings?.Id ?? defaultCatId,
+                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
                     }
                 };
 
@@ -109,19 +118,16 @@ namespace RSVP.Infrastructure.Data
             else
             {
                 var existingTemplates = await context.Templates.ToListAsync();
-                if (existingTemplates.All(t => t.Prices.En == 0 && t.Prices.Ru == 0 && t.Prices.Hy == 0 && t.Prices.Ka == 0))
+                foreach (var t in existingTemplates)
                 {
-                    foreach (var t in existingTemplates)
-                    {
-                        if (t.Title == "Золотая роскошь") { t.Prices = new TemplatePrices { En = 99, Ru = 7900, Hy = 38000, Ka = 270 }; }
-                        else if (t.Title == "Бохо шик") { t.Prices = new TemplatePrices { En = 77, Ru = 6100, Hy = 30000, Ka = 210 }; }
-                        else if (t.Title == "Минимализм") { t.Prices = new TemplatePrices { En = 64, Ru = 5100, Hy = 24000, Ka = 170 }; }
-                        else if (t.Title == "Строгий корпоративный") { t.Prices = new TemplatePrices { En = 66, Ru = 5300, Hy = 25000, Ka = 180 }; }
-                        else if (t.Title == "Неоновая вечеринка") { t.Prices = new TemplatePrices { En = 70, Ru = 5600, Hy = 27000, Ka = 190 }; }
-                        else if (t.Title == "Сказочный лес") { t.Prices = new TemplatePrices { En = 55, Ru = 4400, Hy = 21000, Ka = 150 }; }
-                    }
-                    await context.SaveChangesAsync();
+                    if (t.Title == "Золотая роскошь") { t.Price = 4299; t.Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }; }
+                    else if (t.Title == "Бохо шик") { t.Price = 3399; t.Prices = new TemplatePrices { En = 41.99, Ru = 3399, Hy = 15999, Ka = 109 }; }
+                    else if (t.Title == "Минимализм") { t.Price = 4299; t.Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }; }
+                    else if (t.Title == "Строгий корпоративный") { t.Price = 4299; t.Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }; }
+                    else if (t.Title == "Неоновая вечеринка") { t.Price = 4299; t.Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }; }
+                    else if (t.Title == "Magical Party" || t.Title == "Сказочный лес") { t.Price = 1555; t.Prices = new TemplatePrices { En = 19.99, Ru = 1555, Hy = 6999, Ka = 50 }; }
                 }
+                await context.SaveChangesAsync();
             }
 
             // Seed Admin User

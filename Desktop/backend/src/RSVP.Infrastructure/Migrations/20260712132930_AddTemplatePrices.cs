@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore.Migrations;
+using Microsoft.EntityFrameworkCore.Migrations;
 
 #nullable disable
 
@@ -13,28 +13,24 @@ namespace RSVP.Infrastructure.Migrations
             migrationBuilder.AddColumn<decimal>(
                 name: "Prices_En",
                 table: "Templates",
-                type: "decimal(18,2)",
                 nullable: false,
                 defaultValue: 0m);
 
             migrationBuilder.AddColumn<decimal>(
                 name: "Prices_Hy",
                 table: "Templates",
-                type: "decimal(18,2)",
                 nullable: false,
                 defaultValue: 0m);
 
             migrationBuilder.AddColumn<decimal>(
                 name: "Prices_Ka",
                 table: "Templates",
-                type: "decimal(18,2)",
                 nullable: false,
                 defaultValue: 0m);
 
             migrationBuilder.AddColumn<decimal>(
                 name: "Prices_Ru",
                 table: "Templates",
-                type: "decimal(18,2)",
                 nullable: false,
                 defaultValue: 0m);
         }
