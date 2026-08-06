@@ -54,7 +54,7 @@ namespace RSVP.Infrastructure.Data
                         Price = 4299,
                         ImageUrl = "/images/wedding_luxury.jpg",
                         CategoryId = weddings?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
+                        Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M }
                     },
                     new Template
                     {
@@ -63,7 +63,7 @@ namespace RSVP.Infrastructure.Data
                         Price = 3399,
                         ImageUrl = "/images/wedding_boho.jpg",
                         CategoryId = weddings?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 41.99, Ru = 3399, Hy = 15999, Ka = 109 }
+                        Prices = new TemplatePrices { En = 41.99M, Ru = 3399M, Hy = 15999M, Ka = 109M }
                     },
                     new Template
                     {
@@ -72,7 +72,7 @@ namespace RSVP.Infrastructure.Data
                         Price = 4299,
                         ImageUrl = "/images/wedding_minimal.jpg",
                         CategoryId = weddings?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
+                        Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M }
                     },
                     new Template
                     {
@@ -81,7 +81,7 @@ namespace RSVP.Infrastructure.Data
                         Price = 4299,
                         ImageUrl = "/images/corporate_classic.jpg",
                         CategoryId = corporates?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
+                        Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M }
                     },
                     new Template
                     {
@@ -90,7 +90,7 @@ namespace RSVP.Infrastructure.Data
                         Price = 4299,
                         ImageUrl = "/images/birthday_neon.jpg",
                         CategoryId = birthdays?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
+                        Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M }
                     },
                     new Template
                     {
@@ -99,7 +99,7 @@ namespace RSVP.Infrastructure.Data
                         Price = 1555,
                         ImageUrl = "/images/kids_forest.jpg",
                         CategoryId = children?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 19.99, Ru = 1555, Hy = 6999, Ka = 50 }
+                        Prices = new TemplatePrices { En = 19.99M, Ru = 1555M, Hy = 6999M, Ka = 50M }
                     },
                     new Template
                     {
@@ -108,7 +108,7 @@ namespace RSVP.Infrastructure.Data
                         Price = 4299,
                         ImageUrl = "/images/the_letter_hero.png",
                         CategoryId = weddings?.Id ?? defaultCatId,
-                        Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }
+                        Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M }
                     }
                 };
 
@@ -119,14 +119,42 @@ namespace RSVP.Infrastructure.Data
             {
                 var existingTemplates = await context.Templates.ToListAsync();
                 foreach (var t in existingTemplates)
+                    var existingTemplates = await context.Templates.ToListAsync();
+
+                foreach (var t in existingTemplates)
                 {
-                    if (t.Title == "Золотая роскошь") { t.Price = 4299; t.Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }; }
-                    else if (t.Title == "Бохо шик") { t.Price = 3399; t.Prices = new TemplatePrices { En = 41.99, Ru = 3399, Hy = 15999, Ka = 109 }; }
-                    else if (t.Title == "Минимализм") { t.Price = 4299; t.Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }; }
-                    else if (t.Title == "Строгий корпоративный") { t.Price = 4299; t.Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }; }
-                    else if (t.Title == "Неоновая вечеринка") { t.Price = 4299; t.Prices = new TemplatePrices { En = 53.49, Ru = 4299, Hy = 19999, Ka = 139 }; }
-                    else if (t.Title == "Magical Party" || t.Title == "Сказочный лес") { t.Price = 1555; t.Prices = new TemplatePrices { En = 19.99, Ru = 1555, Hy = 6999, Ka = 50 }; }
+                    if (t.Title == "Золотая роскошь")
+                    {
+                        t.Price = 4299M;
+                        t.Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M };
+                    }
+                    else if (t.Title == "Бохо шик")
+                    {
+                        t.Price = 3399M;
+                        t.Prices = new TemplatePrices { En = 41.99M, Ru = 3399M, Hy = 15999M, Ka = 109M };
+                    }
+                    else if (t.Title == "Минимализм")
+                    {
+                        t.Price = 4299M;
+                        t.Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M };
+                    }
+                    else if (t.Title == "Строгий корпоративный")
+                    {
+                        t.Price = 4299M;
+                        t.Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M };
+                    }
+                    else if (t.Title == "Неоновая вечеринка")
+                    {
+                        t.Price = 4299M;
+                        t.Prices = new TemplatePrices { En = 53.49M, Ru = 4299M, Hy = 19999M, Ka = 139M };
+                    }
+                    else if (t.Title == "Magical Party" || t.Title == "Сказочный лес")
+                    {
+                        t.Price = 1555M;
+                        t.Prices = new TemplatePrices { En = 19.99M, Ru = 1555M, Hy = 6999M, Ka = 50M };
+                    }
                 }
+
                 await context.SaveChangesAsync();
             }
 
