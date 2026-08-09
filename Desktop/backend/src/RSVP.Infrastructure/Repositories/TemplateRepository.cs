@@ -31,7 +31,7 @@ namespace RSVP.Infrastructure.Repositories
                 query = query.Where(t => t.Title.Contains(search) || t.Description.Contains(search));
             }
 
-            return await query.ToListAsync();
+            return await query.OrderBy(t => t.Title == "Золотая роскошь" ? 0 : 1).ThenBy(t => t.Id).ToListAsync();
         }
 
         public async Task<Template?> GetByIdAsync(int id)
@@ -57,6 +57,11 @@ namespace RSVP.Infrastructure.Repositories
             var template = await _context.Templates.FindAsync(id);
             if (template != null)
             {
+                var orders = await _context.Orders.Where(o => o.TemplateId == id).ToListAsync();
+                foreach (var order in orders)
+                {
+                    order.TemplateId = null;
+                }
                 _context.Templates.Remove(template);
                 await _context.SaveChangesAsync();
             }

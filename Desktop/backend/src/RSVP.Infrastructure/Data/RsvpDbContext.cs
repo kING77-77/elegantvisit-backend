@@ -58,7 +58,8 @@ namespace RSVP.Infrastructure.Data
                 entity.HasOne(d => d.Template)
                     .WithMany()
                     .HasForeignKey(d => d.TemplateId)
-                    .OnDelete(DeleteBehavior.Restrict);
+                    .OnDelete(DeleteBehavior.SetNull)
+                    .IsRequired(false);
             });
 
             // Configure Admin entity

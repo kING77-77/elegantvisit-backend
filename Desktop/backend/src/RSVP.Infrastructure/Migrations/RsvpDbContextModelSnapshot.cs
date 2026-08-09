@@ -137,7 +137,7 @@ namespace RSVP.Infrastructure.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
 
-                    b.Property<int>("TemplateId")
+                    b.Property<int?>("TemplateId")
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
@@ -196,8 +196,7 @@ namespace RSVP.Infrastructure.Migrations
                     b.HasOne("RSVP.Domain.Entities.Template", "Template")
                         .WithMany()
                         .HasForeignKey("TemplateId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
 
                     b.Navigation("Template");
                 });

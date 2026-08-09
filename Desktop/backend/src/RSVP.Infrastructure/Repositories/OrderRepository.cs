@@ -76,7 +76,8 @@ namespace RSVP.Infrastructure.Repositories
         public async Task<IEnumerable<TemplatePopularity>> GetPopularTemplatesAsync(int limit = 5)
         {
             return await _context.Orders
-                .GroupBy(o => new { o.TemplateId, Title = o.Template != null ? o.Template.Title : "Unknown" })
+                .Where(o => o.TemplateId.HasValue)
+                .GroupBy(o => new { TemplateId = o.TemplateId!.Value, Title = o.Template != null ? o.Template.Title : "Unknown" })
                 .Select(g => new TemplatePopularity
                 {
                     TemplateId = g.Key.TemplateId,

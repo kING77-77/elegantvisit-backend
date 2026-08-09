@@ -14,7 +14,7 @@ namespace RSVP.Application.DTOs
         public string Comment { get; set; } = string.Empty;
         public bool IsAttending { get; set; } = true;
         public int GuestCount { get; set; } = 1;
-        public int TemplateId { get; set; }
+        public int? TemplateId { get; set; }
         public string TemplateTitle { get; set; } = string.Empty;
         public string Status { get; set; } = "Pending";
         public DateTime CreatedAt { get; set; }
